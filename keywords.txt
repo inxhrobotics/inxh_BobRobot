@@ -1,0 +1,56 @@
+#######################################
+# Syntax Highlighting Table For BobRobot
+#######################################
+
+#######################################
+# Datatypes (KEYWORD1)
+#######################################
+
+BobRobot	KEYWORD1
+BobExpression	KEYWORD1
+BobSound	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+init	KEYWORD2
+home	KEYWORD2
+setTrims	KEYWORD2
+setLegPositions	KEYWORD2
+walkForward	KEYWORD2
+walkBackward	KEYWORD2
+turnLeft	KEYWORD2
+turnRight	KEYWORD2
+bendLeft	KEYWORD2
+bendRight	KEYWORD2
+shakeLeg	KEYWORD2
+moonwalk	KEYWORD2
+tiptoe	KEYWORD2
+dance	KEYWORD2
+playTone	KEYWORD2
+playSound	KEYWORD2
+initMatrix	KEYWORD2
+clearMatrix	KEYWORD2
+setMatrixRotation	KEYWORD2
+showExpression	KEYWORD2
+readTouch	KEYWORD2
+readTilt	KEYWORD2
+getDistanceCM	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+EXP_NEUTRAL	LITERAL1
+EXP_HAPPY	LITERAL1
+EXP_SAD	LITERAL1
+EXP_WINK	LITERAL1
+EXP_SURPRISE	LITERAL1
+EXP_ANGRY	LITERAL1
+EXP_HEART	LITERAL1
+EXP_SLEEP	LITERAL1
+S_HAPPY	LITERAL1
+S_SAD	LITERAL1
+S_SURPRISE	LITERAL1
+S_ALARM	LITERAL1
