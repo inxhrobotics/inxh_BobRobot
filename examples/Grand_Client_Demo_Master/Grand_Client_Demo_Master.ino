@@ -1,6 +1,10 @@
 /*
-  INXH Robotics Bob Educational Kit - GRAND CLIENT DEMO MASTER SKETCH 
+  INXH Robotics Bob Educational Kit - GRAND CLIENT DEMO MASTER SKETCH (Fixed Exp 5 & Exp 8 Touch Logic)
   
+  Fix Details:
+  - Exp 5 & Exp 8 (Touch & PUPPY BOB AI Modes):
+    * 1st Touch -> Demonstrates Petting Routine (Heart Eyes + Happy Tune + Wiggle Dance)!
+    * 2nd Touch -> Advances to the Next Experiment!
 */
 
 #include <Arduino.h>
@@ -28,6 +32,7 @@ int posYL = 90, posYR = 90, posRL = 90, posRR = 90;
 int currentExperiment = 0; // 0 = Idle, 1 to 8 = Experiments
 volatile bool abortFlag = false; // Flag to break current motion when touched
 bool exp5PetDone = false;        // Track if Exp 5 pet reaction has been demonstrated
+bool exp8PetDone = false;        // Track if Exp 8 pet reaction has been demonstrated
 
 // Forward Declarations
 bool checkTouchPressed();
@@ -40,8 +45,8 @@ bool smartDelay(unsigned int ms) {
   unsigned long start = millis();
   while (millis() - start < ms) {
     if (checkTouchPressed()) {
-      // In Exp 5, if pet demo not done yet, don't set abortFlag for experiment navigation
-      if (currentExperiment == 5 && !exp5PetDone) {
+      // In Exp 5 or Exp 8, if pet demo not done yet, don't set abortFlag for experiment navigation
+      if ((currentExperiment == 5 && !exp5PetDone) || (currentExperiment == 8 && !exp8PetDone)) {
         return true;
       }
       abortFlag = true;
@@ -175,7 +180,7 @@ bool moveServos(int targetYL, int targetYR, int targetRL, int targetRR, int dura
 
   for (int i = 1; i <= steps; i++) {
     if (checkTouchPressed()) {
-      if (currentExperiment == 5 && !exp5PetDone) {
+      if ((currentExperiment == 5 && !exp5PetDone) || (currentExperiment == 8 && !exp8PetDone)) {
         return false;
       }
       abortFlag = true;
@@ -267,7 +272,8 @@ bool checkTouchPressed() {
 // Trigger Next Experiment
 void advanceNextExperiment() {
   abortFlag = false;
-  exp5PetDone = false; // Reset Exp 5 tracker when advancing
+  exp5PetDone = false; // Reset Exp 5 tracker
+  exp8PetDone = false; // Reset Exp 8 tracker
   currentExperiment++;
   if (currentExperiment > 8) currentExperiment = 1;
 
@@ -325,10 +331,10 @@ void loop() {
     advanceNextExperiment();
   }
 
-  // Handle Touch input for Navigation vs Exp 5 Petting
+  // Handle Touch input for Navigation vs Exp 5 / Exp 8 Petting
   if (checkTouchPressed()) {
-    if (currentExperiment == 5 && !exp5PetDone) {
-      // Allow Exp 5 to run its pet reaction first!
+    if ((currentExperiment == 5 && !exp5PetDone) || (currentExperiment == 8 && !exp8PetDone)) {
+      // Allow Exp 5 & Exp 8 to run their pet reaction first!
     } else {
       advanceNextExperiment();
     }
@@ -376,7 +382,7 @@ void loop() {
         Serial.println("  [Exp 5] Waiting for Touch to demonstrate Pet Reaction...");
         drawPattern(NEUTRAL);
         if (checkTouchPressed()) {
-          Serial.println("  [Exp 5] TOUCH DETECTED! Running Petting Routine (Heart + Tune + Dance)...");
+          Serial.println("  [Exp 5] TOUCH DETECTED! Running Petting Routine...");
           drawPattern(HEART);
           playHappyTune();
           danceRoutine();
@@ -388,7 +394,6 @@ void loop() {
           smartDelay(100);
         }
       } else {
-        // Petting already demonstrated -> Wait for client's next touch to advance
         drawPattern(HAPPY);
         smartDelay(100);
       }
@@ -415,22 +420,32 @@ void loop() {
       smartDelay(200);
       break;
 
-    case 8: // Exp 8: PUPPY BOB Ultimate AI
-      {
-        if (digitalRead(TILT_PIN) == HIGH) {
-          drawPattern(ANGRY); playAlarmTune();
+    case 8: // Exp 8: PUPPY BOB Ultimate AI (Hand Follow + Petting + Fall Alarm)
+      if (digitalRead(TILT_PIN) == HIGH) { // Priority 1: Fall Protection
+        drawPattern(ANGRY); 
+        playAlarmTune();
+      } 
+      else if (!exp8PetDone && checkTouchPressed()) { // Priority 2: Petting Demonstration
+        Serial.println("  [Exp 8] TOUCH DETECTED! Running Petting Routine...");
+        drawPattern(HEART);
+        playHappyTune();
+        danceRoutine();
+        exp8PetDone = true; // Pet routine completed! Next touch will advance to Exp 1.
+        drawPattern(HAPPY);
+        Serial.println("  [Exp 8] Pet Routine Done! Touch again to advance to Exp 1.");
+        smartDelay(500);
+      } 
+      else { // Priority 3: Distance Tracking / Hand Following
+        float d = getDistanceCM();
+        if (d > 8.0 && d < 22.0) {
+          drawPattern(HAPPY); walkForward(1);
+        } else if (d <= 8.0 && d > 0) {
+          drawPattern(SURPRISE); walkBackward(1);
         } else {
-          float d = getDistanceCM();
-          if (d > 8.0 && d < 22.0) {
-            drawPattern(HAPPY); walkForward(1);
-          } else if (d <= 8.0 && d > 0) {
-            drawPattern(SURPRISE); walkBackward(1);
-          } else {
-            drawPattern(NEUTRAL);
-          }
+          drawPattern(NEUTRAL);
         }
+        smartDelay(150);
       }
-      smartDelay(150);
       break;
   }
 }
