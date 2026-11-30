@@ -21,14 +21,14 @@ const int PIN_YL     = 2;  // Left Hip
 const int PIN_YR     = 3;  // Right Hip
 const int PIN_RL     = 4;  // Left Ankle
 const int PIN_RR     = 5;  // Right Ankle
-const int BUZZER_PIN = 6;  // Piezo Buzzer
-const int TOUCH_PIN  = 7;  // TTP223 Touch Switch
-const int TILT_PIN   = 8;  // SW-520D Tilt Sensor
+const int BUZZER_PIN = 13;  // Piezo Buzzer
+const int TOUCH_PIN  = A0;  // TTP223 Touch Switch
+const int TILT_PIN   = 10;  // SW-520D Tilt Sensor
 const int ECHO_PIN   = 9;  // HC-SR04 Echo
-const int TRIG_PIN   = 10; // HC-SR04 Trig
-const int DIN_PIN    = 11; // MAX7219 DIN
-const int CS_PIN     = 12; // MAX7219 CS
-const int CLK_PIN    = 13; // MAX7219 CLK
+const int TRIG_PIN   = 8; // HC-SR04 Trig
+const int DIN_PIN    = A1; // MAX7219 DIN
+const int CS_PIN     = A2; // MAX7219 CS
+const int CLK_PIN    = A3; // MAX7219 CLK
 
 const int MATRIX_TRANSFORM_MODE = 2; // Mode 2 (180° Rotation Locked)
 

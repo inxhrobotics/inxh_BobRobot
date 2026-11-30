@@ -3,7 +3,7 @@
   INXH Robotics Bob Kit - Lesson 07: HC-SR04 Ultrasonic Sonar Distance Measurement
   ================================================================================
   Educational Focus:
-  - HC-SR04 emits a 40kHz ultrasonic sound burst from the Transmitter (Trig Pin 10)
+  - HC-SR04 emits a 40kHz ultrasonic sound burst from the Transmitter (Trig Pin 8)
     and measures the time taken for the echo to bounce back to the Receiver (Echo Pin 9).
   - Speed of sound in air = 343 m/s (29.1 microseconds per centimeter).
   - Distance Formula: Distance (cm) = Echo Duration (us) / 58.0

@@ -1,0 +1,20 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="otto_home" x="100" y="100">
+    <next>
+      <block type="otto_mouth">
+        <field name="mouth">happy</field>
+        <next>
+          <block type="otto_sound">
+            <field name="sound">S_connection</field>
+            <next>
+              <block type="otto_move">
+                <field name="otto_move_sens">FORWARD</field>
+                <field name="otto_move_speed">1000</field>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+</xml>

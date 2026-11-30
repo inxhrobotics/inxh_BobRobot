@@ -2,9 +2,12 @@
   ================================================================================
   INXH Robotics Bob Kit - ADVANCED PROJECT 3: PYTHON AI & SERIAL BRIDGE FIRMWARE
   ================================================================================
-  Fix Details:
-  - Uses 180°-Rotated Bitmap Transformer (Mode 2) for digit rendering so numbers
-    0 to 9 display crisp, bold, and 100% upright on Bob's MAX7219 matrix face!
+  Features:
+  - High-Speed Serial Command Parser (115200 Baud).
+  - Robust Serial Buffer Watchdog for clean connect/disconnect handling.
+  - Fast Non-blocking Sonar distance measurement (~200cm range).
+  - Hardware Telemetry & Sensor query interface (Touch, Tilt, Ultrasonic).
+  - 180° Upright MAX7219 8x8 LED Matrix Digit Display.
   ================================================================================
 */
 
@@ -12,9 +15,13 @@
 
 BobRobot bob;
 
-const int DIN_PIN = 11;
-const int CS_PIN  = 12;
-const int CLK_PIN = 13;
+const int TOUCH_PIN  = A0;  // TTP223 Touch Switch
+const int TILT_PIN   = 10;  // SW-520D Tilt Sensor
+const int ECHO_PIN   = 9;  // HC-SR04 Echo
+const int TRIG_PIN   = 8; // HC-SR04 Trig
+const int DIN_PIN    = A1; // MAX7219 DIN
+const int CS_PIN     = A2; // MAX7219 CS
+const int CLK_PIN    = A3; // MAX7219 CLK
 
 // Clear & Bold 8x8 Digit Bitmaps (0 to 9)
 const byte DIGIT_PATTERNS[10][8] = {
@@ -32,25 +39,25 @@ const byte DIGIT_PATTERNS[10][8] = {
 
 void writeRegister(byte reg, byte data) {
   digitalWrite(CS_PIN, LOW);
-  delayMicroseconds(10);
+  delayMicroseconds(5);
   for (int i = 7; i >= 0; i--) {
     digitalWrite(CLK_PIN, LOW);
     digitalWrite(DIN_PIN, (reg & (1 << i)) ? HIGH : LOW);
-    delayMicroseconds(10);
+    delayMicroseconds(5);
     digitalWrite(CLK_PIN, HIGH);
-    delayMicroseconds(10);
+    delayMicroseconds(5);
   }
   for (int i = 7; i >= 0; i--) {
     digitalWrite(CLK_PIN, LOW);
     digitalWrite(DIN_PIN, (data & (1 << i)) ? HIGH : LOW);
-    delayMicroseconds(10);
+    delayMicroseconds(5);
     digitalWrite(CLK_PIN, HIGH);
-    delayMicroseconds(10);
+    delayMicroseconds(5);
   }
   digitalWrite(CLK_PIN, LOW);
-  delayMicroseconds(10);
+  delayMicroseconds(5);
   digitalWrite(CS_PIN, HIGH);
-  delayMicroseconds(10);
+  delayMicroseconds(5);
 }
 
 // 180° Transformed Digit Display (Mode 2 Upright)
@@ -74,7 +81,34 @@ void drawDigitUpright(int digit) {
   }
 }
 
+// Optimized Non-Blocking Sonar Reading (12ms Timeout = ~200cm Max Range)
+float readSonarDistanceCM() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  unsigned long duration = pulseIn(ECHO_PIN, HIGH, 12000); // Fast 12ms timeout
+  if (duration == 0) return -1.0;
+  
+  float distanceCM = (float)duration / 58.0;
+  if (distanceCM < 2.0 || distanceCM > 250.0) return -1.0;
+  return distanceCM;
+}
+
+// Read TTP223 Touch Switch (Pin 7)
+bool readTouchSwitch() {
+  return (digitalRead(TOUCH_PIN) == HIGH);
+}
+
+// Read SW-520D Tilt Sensor (Pin 8)
+bool readTiltSensor() {
+  return (digitalRead(TILT_PIN) == HIGH);
+}
+
 String inputBuffer = "";
+unsigned long lastCharTime = 0;
 
 void processSerialCommand(String cmd) {
   cmd.trim();
@@ -120,35 +154,49 @@ void processSerialCommand(String cmd) {
     else                               bob.home();
     Serial.print("ACK:M:"); Serial.println(motionName);
   }
-  // 5. SENSOR TELEMETRY QUERY (R:SENSORS)
+  // 5. HARDWARE SENSOR TELEMETRY QUERY (R:SENSORS)
   else if (cmd == "R:SENSORS") {
-    bool touch = bob.readTouch();
-    bool tilt  = bob.readTilt();
-    float dist = bob.getDistanceCM();
+    bool touch = readTouchSwitch();
+    bool tilt  = readTiltSensor();
+    float dist = readSonarDistanceCM();
 
     Serial.print("{\"touch\":"); Serial.print(touch ? 1 : 0);
     Serial.print(",\"tilt\":");  Serial.print(tilt ? 1 : 0);
     Serial.print(",\"sonar\":"); Serial.print(dist, 1);
     Serial.println("}");
   }
+  // 6. RESET STATE COMMAND (R:RESET)
+  else if (cmd == "R:RESET") {
+    inputBuffer = "";
+    bob.home();
+    bob.showExpression(EXP_NEUTRAL);
+    Serial.println("ACK:RESET");
+  }
 }
 
 void setup() {
   Serial.begin(115200); // High-Speed Serial for Python AI
-  delay(1000);
+
+  pinMode(TOUCH_PIN, INPUT);
+  pinMode(TILT_PIN,  INPUT_PULLUP);
+  pinMode(TRIG_PIN,  OUTPUT);
+  pinMode(ECHO_PIN,  INPUT);
 
   bob.init();
-  bob.showExpression(EXP_HAPPY);
-  bob.playSound(S_CONNECTION);
-  delay(1000);
   bob.showExpression(EXP_NEUTRAL);
 
   Serial.println("INXH_BOB_SERIAL_BRIDGE_READY");
 }
 
 void loop() {
+  // Buffer Watchdog: If serial idle for >100ms with incomplete string, clear buffer
+  if (inputBuffer.length() > 0 && (millis() - lastCharTime > 100)) {
+    inputBuffer = "";
+  }
+
   while (Serial.available() > 0) {
     char c = (char)Serial.read();
+    lastCharTime = millis();
     if (c == '\n' || c == '\r') {
       if (inputBuffer.length() > 0) {
         processSerialCommand(inputBuffer);

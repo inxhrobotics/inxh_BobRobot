@@ -1,0 +1,21 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="bob_show_expression" x="50" y="50">
+    <field name="EXPRESSION">EXP_HAPPY</field>
+    <next>
+      <block type="bob_play_sound">
+        <field name="SOUND">S_HAPPY</field>
+        <next>
+          <block type="bob_walk">
+            <field name="DIRECTION">FORWARD</field>
+            <field name="STEPS">2</field>
+            <next>
+              <block type="bob_dance">
+                <field name="MOVE">DANCE</field>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+</xml>

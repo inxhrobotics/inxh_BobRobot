@@ -1,0 +1,103 @@
+{
+  "name": "INXH_Bob_Robot",
+  "title": "INXH Bob Robot Kit",
+  "description": "Custom Block Extension for INXH Robotics Bob Biped Robot",
+  "author": "INXH Robotics",
+  "version": "1.0.0",
+  "category": "INXH Bob",
+  "color": "#00979D",
+  "blocks": [
+    {
+      "type": "bob_home",
+      "message0": "Bob Home Legs (90°)",
+      "previousStatement": null,
+      "nextStatement": null,
+      "colour": 35
+    },
+    {
+      "type": "bob_walk",
+      "message0": "Bob Walk %1 %2 steps",
+      "args0": [
+        {
+          "type": "field_dropdown",
+          "name": "DIRECTION",
+          "options": [
+            ["Forward", "FORWARD"],
+            ["Backward", "BACKWARD"]
+          ]
+        },
+        {
+          "type": "field_number",
+          "name": "STEPS",
+          "value": 2,
+          "min": 1,
+          "max": 10
+        }
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "colour": 35
+    },
+    {
+      "type": "bob_show_expression",
+      "message0": "Bob Show Expression %1",
+      "args0": [
+        {
+          "type": "field_dropdown",
+          "name": "EXPRESSION",
+          "options": [
+            ["Happy Face 😊", "EXP_HAPPY"],
+            ["Heart Eyes ❤️", "EXP_HEART"],
+            ["Wink Eye 😉", "EXP_WINK"],
+            ["Surprised 😲", "EXP_SURPRISE"],
+            ["Sad Face 😢", "EXP_SAD"],
+            ["Angry Alert 😡", "EXP_ANGRY"],
+            ["Sleeping Zzz 😴", "EXP_SLEEP"],
+            ["Neutral Ready 😐", "EXP_NEUTRAL"]
+          ]
+        }
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "colour": 120
+    },
+    {
+      "type": "bob_play_sound",
+      "message0": "Bob Play Sound %1",
+      "args0": [
+        {
+          "type": "field_dropdown",
+          "name": "SOUND",
+          "options": [
+            ["Connection Tune 🎵", "S_CONNECTION"],
+            ["Happy Chime 😊", "S_HAPPY"],
+            ["Sad Melody 😢", "S_SAD"],
+            ["Surprise Chirp 😲", "S_SURPRISE"],
+            ["Alarm Siren 🚨", "S_ALARM"]
+          ]
+        }
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "colour": 260
+    },
+    {
+      "type": "bob_read_touch",
+      "message0": "Is Head Touch Switch Pressed?",
+      "output": "Boolean",
+      "colour": 330
+    },
+    {
+      "type": "bob_read_tilt",
+      "message0": "Is Robot Tilted or Fallen?",
+      "output": "Boolean",
+      "colour": 330
+    },
+    {
+      "type": "bob_read_sonar",
+      "message0": "Read Sonar Distance (cm)",
+      "output": "Number",
+      "colour": 330
+    }
+  ]
+}

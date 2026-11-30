@@ -69,6 +69,17 @@ void BobRobot::init(int pinYL, int pinYR, int pinRL, int pinRR,
   delay(10);
 
   initMatrix();
+
+  // Print Permanent INXH Robotics Branding Banner to Serial Monitor
+  if (Serial) {
+    Serial.println(F("================================================="));
+    Serial.println(F("  INXH ROBOTICS - BOB BIPED ENGINE v2.0"));
+    Serial.println(F("  OttoBlockly & Universal Hardware Architecture"));
+    Serial.println(F("  Copyright (c) INXH Robotics. All Rights Reserved."));
+    Serial.println(F("  Official Site: https://inxhrobotics.com"));
+    Serial.println(F("================================================="));
+  }
+
   home();
 }
 
@@ -81,25 +92,28 @@ void BobRobot::setTrims(int trimYL, int trimYR, int trimRL, int trimRR) {
 }
 
 void BobRobot::setLegPositions(int yl, int yr, int rl, int rr, int durationMs) {
-  int targetYL = constrain(yl + _trimYL, 60, 120); // Strict Hip Safety Limit
+  int targetYL = constrain(yl + _trimYL, 60, 120); // Safe Hip Range
   int targetYR = constrain(yr + _trimYR, 60, 120);
   int targetRL = constrain(rl + _trimRL, 20, 160);
   int targetRR = constrain(rr + _trimRR, 20, 160);
 
-  int steps = durationMs / 10;
+  int startYL = _posYL;
+  int startYR = _posYR;
+  int startRL = _posRL;
+  int startRR = _posRR;
+
+  int steps = durationMs / 12;
   if (steps <= 0) steps = 1;
 
-  float stepYL = (targetYL - _posYL) / (float)steps;
-  float stepYR = (targetYR - _posYR) / (float)steps;
-  float stepRL = (targetRL - _posRL) / (float)steps;
-  float stepRR = (targetRR - _posRR) / (float)steps;
-
   for (int i = 1; i <= steps; i++) {
-    _servoYL.write(_posYL + stepYL * i);
-    _servoYR.write(_posYR + stepYR * i);
-    _servoRL.write(_posRL + stepRL * i);
-    _servoRR.write(_posRR + stepRR * i);
-    delay(10);
+    // Cosine S-Curve Easing (0.0 to 1.0) for 100% smooth, non-jerky motion
+    float factor = (1.0 - cos(3.14159265 * i / (float)steps)) / 2.0;
+
+    _servoYL.write(startYL + (targetYL - startYL) * factor);
+    _servoYR.write(startYR + (targetYR - startYR) * factor);
+    _servoRL.write(startRL + (targetRL - startRL) * factor);
+    _servoRR.write(startRR + (targetRR - startRR) * factor);
+    delay(12);
   }
 
   _posYL = targetYL;
@@ -109,97 +123,97 @@ void BobRobot::setLegPositions(int yl, int yr, int rl, int rr, int durationMs) {
 }
 
 void BobRobot::home() {
-  setLegPositions(90, 90, 90, 90, 200);
+  setLegPositions(90, 90, 90, 90, 300);
 }
 
 void BobRobot::walkForward(int steps, int speedMs) {
   for (int i = 0; i < steps; i++) {
-    setLegPositions(90, 90, 115, 115, speedMs / 4);
-    setLegPositions(65, 65, 115, 115, speedMs / 4);
-    setLegPositions(65, 65, 65, 65, speedMs / 4);
-    setLegPositions(115, 115, 65, 65, speedMs / 4);
+    setLegPositions(90, 90, 105, 105, speedMs / 4);
+    setLegPositions(75, 75, 105, 105, speedMs / 4);
+    setLegPositions(75, 75, 75, 75, speedMs / 4);
+    setLegPositions(105, 105, 75, 75, speedMs / 4);
   }
   home();
 }
 
 void BobRobot::walkBackward(int steps, int speedMs) {
   for (int i = 0; i < steps; i++) {
-    setLegPositions(90, 90, 115, 115, speedMs / 4);
-    setLegPositions(115, 115, 115, 115, speedMs / 4);
-    setLegPositions(115, 115, 65, 65, speedMs / 4);
-    setLegPositions(65, 65, 65, 65, speedMs / 4);
+    setLegPositions(90, 90, 105, 105, speedMs / 4);
+    setLegPositions(105, 105, 105, 105, speedMs / 4);
+    setLegPositions(105, 105, 75, 75, speedMs / 4);
+    setLegPositions(75, 75, 75, 75, speedMs / 4);
   }
   home();
 }
 
 void BobRobot::turnLeft(int steps, int speedMs) {
   for (int i = 0; i < steps; i++) {
-    setLegPositions(90, 90, 115, 115, speedMs / 4);
-    setLegPositions(65, 115, 115, 115, speedMs / 4);
-    setLegPositions(65, 115, 65, 65, speedMs / 4);
-    setLegPositions(90, 90, 65, 65, speedMs / 4);
+    setLegPositions(90, 90, 105, 105, speedMs / 4);
+    setLegPositions(75, 105, 105, 105, speedMs / 4);
+    setLegPositions(75, 105, 75, 75, speedMs / 4);
+    setLegPositions(90, 90, 75, 75, speedMs / 4);
   }
   home();
 }
 
 void BobRobot::turnRight(int steps, int speedMs) {
   for (int i = 0; i < steps; i++) {
-    setLegPositions(90, 90, 65, 65, speedMs / 4);
-    setLegPositions(115, 65, 65, 65, speedMs / 4);
-    setLegPositions(115, 65, 115, 115, speedMs / 4);
-    setLegPositions(90, 90, 115, 115, speedMs / 4);
+    setLegPositions(90, 90, 75, 75, speedMs / 4);
+    setLegPositions(105, 75, 75, 75, speedMs / 4);
+    setLegPositions(105, 75, 105, 105, speedMs / 4);
+    setLegPositions(90, 90, 105, 105, speedMs / 4);
   }
   home();
 }
 
 void BobRobot::bendLeft(int steps, int speedMs) {
   for (int i = 0; i < steps; i++) {
-    setLegPositions(90, 90, 115, 115, speedMs / 2);
+    setLegPositions(90, 90, 105, 105, speedMs / 2);
     setLegPositions(90, 90, 90, 90, speedMs / 2);
   }
 }
 
 void BobRobot::bendRight(int steps, int speedMs) {
   for (int i = 0; i < steps; i++) {
-    setLegPositions(90, 90, 65, 65, speedMs / 2);
+    setLegPositions(90, 90, 75, 75, speedMs / 2);
     setLegPositions(90, 90, 90, 90, speedMs / 2);
   }
 }
 
 void BobRobot::shakeLeg(int steps, int speedMs) {
   for (int i = 0; i < steps; i++) {
-    setLegPositions(90, 90, 115, 115, speedMs / 3);
-    setLegPositions(65, 90, 115, 115, speedMs / 3);
-    setLegPositions(115, 90, 115, 115, speedMs / 3);
+    setLegPositions(90, 90, 105, 105, speedMs / 3);
+    setLegPositions(78, 90, 105, 105, speedMs / 3);
+    setLegPositions(102, 90, 105, 105, speedMs / 3);
   }
   home();
 }
 
 void BobRobot::moonwalk(int steps, int speedMs) {
   for (int i = 0; i < steps; i++) {
-    setLegPositions(90, 90, 115, 65, speedMs / 4);
-    setLegPositions(65, 65, 115, 65, speedMs / 4);
-    setLegPositions(65, 65, 65, 115, speedMs / 4);
-    setLegPositions(115, 115, 65, 115, speedMs / 4);
+    setLegPositions(90, 90, 105, 75, speedMs / 4);
+    setLegPositions(75, 75, 105, 75, speedMs / 4);
+    setLegPositions(75, 75, 75, 105, speedMs / 4);
+    setLegPositions(105, 105, 75, 105, speedMs / 4);
   }
   home();
 }
 
 void BobRobot::tiptoe(int steps, int speedMs) {
   for (int i = 0; i < steps; i++) {
-    setLegPositions(90, 90, 110, 70, speedMs / 2);
-    setLegPositions(90, 90, 70, 110, speedMs / 2);
+    setLegPositions(90, 90, 102, 78, speedMs / 2);
+    setLegPositions(90, 90, 78, 102, speedMs / 2);
   }
   home();
 }
 
 void BobRobot::dance() {
-  bendLeft(2, 300);
-  bendRight(2, 300);
-  shakeLeg(2, 250);
-  moonwalk(2, 400);
-  turnLeft(2, 300);
-  turnRight(2, 300);
+  bendLeft(2, 500);
+  bendRight(2, 500);
+  shakeLeg(2, 600);
+  moonwalk(2, 600);
+  turnLeft(2, 500);
+  turnRight(2, 500);
   home();
 }
 

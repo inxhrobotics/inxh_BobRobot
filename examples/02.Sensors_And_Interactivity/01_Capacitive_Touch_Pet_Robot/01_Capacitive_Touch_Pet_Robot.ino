@@ -4,7 +4,7 @@
   ================================================================================
   Educational Focus:
   - Capacitive touch sensors detect tiny electrical capacitance changes from human skin contact.
-  - TTP223 Touch Switch is connected to Digital Pin 7.
+  - TTP223 Touch Switch is connected to Digital Pin A0.
   - Returns HIGH (1) when touched, and LOW (0) when released.
   - INTERACTIVE PET BEHAVIOR: Touching Bob's head triggers Heart Eyes, Happy Tunes,
     and a joyful Wiggle Dance!
@@ -21,7 +21,7 @@ void setup() {
 
   Serial.println("=================================================");
   Serial.println("  LESSON 05: TTP223 TOUCH SENSOR VIRTUAL PET");
-  Serial.println("  Touch Bob's head (Pin 7) to make him happy!");
+  Serial.println("  Touch Bob's head (Pin A0) to make him happy!");
   Serial.println("=================================================");
 
   bob.init();
@@ -29,7 +29,7 @@ void setup() {
 }
 
 void loop() {
-  // Read TTP223 Touch Switch on Pin 7
+  // Read TTP223 Touch Switch on Pin A0
   bool isTouched = bob.readTouch();
 
   if (isTouched) {

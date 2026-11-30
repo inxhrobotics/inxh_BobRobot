@@ -11,13 +11,13 @@
 
 #include <Arduino.h>
 
-const int BUZZER_PIN = 6;
-const int TOUCH_PIN  = 7;
+const int BUZZER_PIN = 13;
+const int TOUCH_PIN  = A0;
 const int ECHO_PIN   = 9;
-const int TRIG_PIN   = 10;
-const int DIN_PIN    = 11;
-const int CS_PIN     = 12;
-const int CLK_PIN    = 13;
+const int TRIG_PIN   = 8;
+const int DIN_PIN    = A1;
+const int CS_PIN     = A2;
+const int CLK_PIN    = A3;
 
 const int SCALE_NOTES[8] = {523, 587, 659, 698, 784, 880, 988, 1047};
 

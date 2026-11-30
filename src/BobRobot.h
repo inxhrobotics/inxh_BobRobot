@@ -48,11 +48,11 @@ class BobRobot {
   public:
     BobRobot();
 
-    // Initialization with Default Pins
+    // Initialization with Default Pins (v2.0 OttoBlockly Architecture)
     void init(int pinYL = 2, int pinYR = 3, int pinRL = 4, int pinRR = 5,
-              int pinBuzzer = 6, int pinTouch = 7, int pinTilt = 8,
-              int pinEcho = 9, int pinTrig = 10,
-              int pinDin = 11, int pinCs = 12, int pinClk = 13);
+              int pinBuzzer = 13, int pinTouch = A0, int pinTilt = 10,
+              int pinEcho = 9, int pinTrig = 8,
+              int pinDin = A1, int pinCs = A2, int pinClk = A3);
 
     // Servo Trims & Safe Positions
     void setTrims(int trimYL, int trimYR, int trimRL, int trimRR);

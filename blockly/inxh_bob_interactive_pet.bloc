@@ -1,0 +1,33 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="controls_repeat_ext" x="60" y="40">
+    <value name="TIMES">
+      <block type="math_number">
+        <field name="NUM">10</field>
+      </block>
+    </value>
+    <statement name="DO">
+      <block type="controls_if">
+        <value name="IF0">
+          <block type="otto_touchbutton"></block>
+        </value>
+        <statement name="DO0">
+          <block type="otto_mouth">
+            <field name="mouth">heart</field>
+            <next>
+              <block type="otto_sound">
+                <field name="sound">S_happy</field>
+                <next>
+                  <block type="otto_dance">
+                    <field name="otto_dance_movement">flappingFORWARD</field>
+                    <field name="otto_move_speed">1000</field>
+                    <field name="otto_dance_size">25</field>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+</xml>
