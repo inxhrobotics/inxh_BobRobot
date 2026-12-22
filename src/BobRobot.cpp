@@ -1,6 +1,6 @@
 /*
   BobRobot.cpp - Custom Educational Library Implementation for INXH Robotics Otto/Bob Biped Robot
-  Locked with Mode 2 (180° Rotation) as default matrix orientation for hardware compatibility.
+  Mode 0 (0° Rotation) is set as default matrix orientation for OttoBlockly compatibility.
 */
 
 #include "BobRobot.h"
@@ -28,7 +28,7 @@ BobRobot::BobRobot() {
   _posYR = 90;
   _posRL = 90;
   _posRR = 90;
-  _matrixRotation = 2; // Permanent default: Mode 2 (180° Rotation)
+  _matrixRotation = 0; // Default: Mode 0 (0° Rotation - OttoBlockly Native)
 }
 
 void BobRobot::init(int pinYL, int pinYR, int pinRL, int pinRR,
@@ -48,10 +48,7 @@ void BobRobot::init(int pinYL, int pinYR, int pinRL, int pinRR,
   _pinCs = pinCs;
   _pinClk = pinClk;
 
-  _servoYL.attach(_pinYL);
-  _servoYR.attach(_pinYR);
-  _servoRL.attach(_pinRL);
-  _servoRR.attach(_pinRR);
+  // Servos stay detached at startup (zero idle current) until a motion command executes.
 
   pinMode(_pinBuzzer, OUTPUT);
   pinMode(_pinTouch, INPUT);
@@ -80,7 +77,21 @@ void BobRobot::init(int pinYL, int pinYR, int pinRL, int pinRR,
     Serial.println(F("================================================="));
   }
 
-  home();
+  // Leave servos unpowered at startup; first motion command will attach them.
+}
+
+void BobRobot::attachServos() {
+  if (!_servoYL.attached()) _servoYL.attach(_pinYL);
+  if (!_servoYR.attached()) _servoYR.attach(_pinYR);
+  if (!_servoRL.attached()) _servoRL.attach(_pinRL);
+  if (!_servoRR.attached()) _servoRR.attach(_pinRR);
+}
+
+void BobRobot::detachServos() {
+  if (_servoYL.attached()) _servoYL.detach();
+  if (_servoYR.attached()) _servoYR.detach();
+  if (_servoRL.attached()) _servoRL.detach();
+  if (_servoRR.attached()) _servoRR.detach();
 }
 
 void BobRobot::setTrims(int trimYL, int trimYR, int trimRL, int trimRR) {
@@ -89,9 +100,12 @@ void BobRobot::setTrims(int trimYL, int trimYR, int trimRL, int trimRR) {
   _trimRL = trimRL;
   _trimRR = trimRR;
   home();
+  detachServos();
 }
 
 void BobRobot::setLegPositions(int yl, int yr, int rl, int rr, int durationMs) {
+  attachServos();
+
   int targetYL = constrain(yl + _trimYL, 60, 120); // Safe Hip Range
   int targetYR = constrain(yr + _trimYR, 60, 120);
   int targetRL = constrain(rl + _trimRL, 20, 160);
@@ -134,6 +148,7 @@ void BobRobot::walkForward(int steps, int speedMs) {
     setLegPositions(105, 105, 75, 75, speedMs / 4);
   }
   home();
+  detachServos();
 }
 
 void BobRobot::walkBackward(int steps, int speedMs) {
@@ -144,6 +159,7 @@ void BobRobot::walkBackward(int steps, int speedMs) {
     setLegPositions(75, 75, 75, 75, speedMs / 4);
   }
   home();
+  detachServos();
 }
 
 void BobRobot::turnLeft(int steps, int speedMs) {
@@ -154,6 +170,7 @@ void BobRobot::turnLeft(int steps, int speedMs) {
     setLegPositions(90, 90, 75, 75, speedMs / 4);
   }
   home();
+  detachServos();
 }
 
 void BobRobot::turnRight(int steps, int speedMs) {
@@ -164,6 +181,7 @@ void BobRobot::turnRight(int steps, int speedMs) {
     setLegPositions(90, 90, 105, 105, speedMs / 4);
   }
   home();
+  detachServos();
 }
 
 void BobRobot::bendLeft(int steps, int speedMs) {
@@ -171,6 +189,7 @@ void BobRobot::bendLeft(int steps, int speedMs) {
     setLegPositions(90, 90, 105, 105, speedMs / 2);
     setLegPositions(90, 90, 90, 90, speedMs / 2);
   }
+  detachServos();
 }
 
 void BobRobot::bendRight(int steps, int speedMs) {
@@ -178,6 +197,7 @@ void BobRobot::bendRight(int steps, int speedMs) {
     setLegPositions(90, 90, 75, 75, speedMs / 2);
     setLegPositions(90, 90, 90, 90, speedMs / 2);
   }
+  detachServos();
 }
 
 void BobRobot::shakeLeg(int steps, int speedMs) {
@@ -187,6 +207,7 @@ void BobRobot::shakeLeg(int steps, int speedMs) {
     setLegPositions(102, 90, 105, 105, speedMs / 3);
   }
   home();
+  detachServos();
 }
 
 void BobRobot::moonwalk(int steps, int speedMs) {
@@ -197,6 +218,7 @@ void BobRobot::moonwalk(int steps, int speedMs) {
     setLegPositions(105, 105, 75, 105, speedMs / 4);
   }
   home();
+  detachServos();
 }
 
 void BobRobot::tiptoe(int steps, int speedMs) {
@@ -205,6 +227,7 @@ void BobRobot::tiptoe(int steps, int speedMs) {
     setLegPositions(90, 90, 78, 102, speedMs / 2);
   }
   home();
+  detachServos();
 }
 
 void BobRobot::dance() {
@@ -215,6 +238,7 @@ void BobRobot::dance() {
   turnLeft(2, 500);
   turnRight(2, 500);
   home();
+  detachServos();
 }
 
 void BobRobot::playTone(unsigned int frequency, unsigned long duration) {
@@ -313,9 +337,9 @@ void BobRobot::drawBitmap(const byte bitmap[8]) {
       if (bitVal) {
         int newR = r, newC = c;
         switch (_matrixRotation) {
-          case 0: newR = r; newC = c; break;
+          case 0: newR = r; newC = c; break; // Mode 0 (Default 0° OttoBlockly)
           case 1: newR = c; newC = 7 - r; break;
-          case 2: newR = 7 - r; newC = 7 - c; break; // Mode 2 (Default 180° Locked)
+          case 2: newR = 7 - r; newC = 7 - c; break; // 180° Rotation
           case 3: newR = 7 - c; newC = r; break;
           case 4: newR = r; newC = 7 - c; break;
           case 5: newR = 7 - r; newC = c; break;

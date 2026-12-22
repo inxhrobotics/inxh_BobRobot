@@ -10,7 +10,7 @@ if os.path.exists(readme_path):
 
 setup(
     name="inxhrobotics-bob",
-    version="2.0.0",
+    version="2.0.2",
     description="Python AI & Computer Vision Library for INXH Robotics Bob Biped Robot Kit (v2.0)",
     long_description=long_description,
     long_description_content_type="text/markdown",

@@ -7,7 +7,7 @@
   - Robust Serial Buffer Watchdog for clean connect/disconnect handling.
   - Fast Non-blocking Sonar distance measurement (~200cm range).
   - Hardware Telemetry & Sensor query interface (Touch, Tilt, Ultrasonic).
-  - 180° Upright MAX7219 8x8 LED Matrix Digit Display.
+  - 0° Upright MAX7219 8x8 LED Matrix Digit Display (OttoBlockly Native).
   ================================================================================
 */
 
@@ -19,9 +19,9 @@ const int TOUCH_PIN  = A0;  // TTP223 Touch Switch
 const int TILT_PIN   = 10;  // SW-520D Tilt Sensor
 const int ECHO_PIN   = 9;  // HC-SR04 Echo
 const int TRIG_PIN   = 8; // HC-SR04 Trig
-const int DIN_PIN    = A1; // MAX7219 DIN
+const int DIN_PIN    = A3; // MAX7219 DIN
 const int CS_PIN     = A2; // MAX7219 CS
-const int CLK_PIN    = A3; // MAX7219 CLK
+const int CLK_PIN    = A1; // MAX7219 CLK
 
 // Clear & Bold 8x8 Digit Bitmaps (0 to 9)
 const byte DIGIT_PATTERNS[10][8] = {
@@ -60,7 +60,7 @@ void writeRegister(byte reg, byte data) {
   delayMicroseconds(5);
 }
 
-// 180° Transformed Digit Display (Mode 2 Upright)
+// 0° Digit Display (Mode 0 - OttoBlockly Native)
 void drawDigitUpright(int digit) {
   digit = constrain(digit, 0, 9);
   const byte* raw = DIGIT_PATTERNS[digit];
@@ -70,7 +70,7 @@ void drawDigitUpright(int digit) {
     for (int c = 0; c < 8; c++) {
       bool bitVal = (raw[r] >> (7 - c)) & 0x01;
       if (bitVal) {
-        int newR = 7 - r, newC = 7 - c; // Mode 2 (180° Upright)
+        int newR = r, newC = c; // Mode 0 (0° Upright)
         output[newR] |= (1 << (7 - newC));
       }
     }
@@ -151,7 +151,10 @@ void processSerialCommand(String cmd) {
     else if (motionName == "TURN_L")   bob.turnLeft(1);
     else if (motionName == "TURN_R")   bob.turnRight(1);
     else if (motionName == "DANCE")    bob.dance();
-    else                               bob.home();
+    else {
+      bob.home();
+      bob.detachServos();
+    }
     Serial.print("ACK:M:"); Serial.println(motionName);
   }
   // 5. HARDWARE SENSOR TELEMETRY QUERY (R:SENSORS)
@@ -169,6 +172,7 @@ void processSerialCommand(String cmd) {
   else if (cmd == "R:RESET") {
     inputBuffer = "";
     bob.home();
+    bob.detachServos();
     bob.showExpression(EXP_NEUTRAL);
     Serial.println("ACK:RESET");
   }

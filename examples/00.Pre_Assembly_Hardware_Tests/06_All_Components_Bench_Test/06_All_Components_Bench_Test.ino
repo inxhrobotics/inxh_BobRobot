@@ -24,9 +24,9 @@
   Tilt Sensor (SW-520D)  Signal (DO)   D8
   Ultrasonic (HC-SR04)   Echo          D9
                          Trig          D10
-  LED Matrix (MAX7219)   DIN           D11
-                         CS / Load     D12
-                         CLK           D13
+  LED Matrix (MAX7219)   CLK           A1
+                         CS / Load     A2
+                         DIN           A3
   Power Rails            VCC           5V (or external 5V UBEC for servos)
                          GND           GND (Common Ground)
   --------------------------------------------------
@@ -45,9 +45,9 @@ const int TOUCH_PIN  = A0;
 const int TILT_PIN   = 10;
 const int ECHO_PIN   = 9;
 const int TRIG_PIN   = 8;
-const int DIN_PIN    = A1;
+const int DIN_PIN    = A3;
 const int CS_PIN     = A2;
-const int CLK_PIN    = A3;
+const int CLK_PIN    = A1;
 
 Servo servoYL, servoYR, servoRL, servoRR;
 

@@ -26,11 +26,11 @@ const int TOUCH_PIN  = A0;  // TTP223 Touch Switch
 const int TILT_PIN   = 10;  // SW-520D Tilt Sensor
 const int ECHO_PIN   = 9;  // HC-SR04 Echo
 const int TRIG_PIN   = 8; // HC-SR04 Trig
-const int DIN_PIN    = A1; // MAX7219 DIN
+const int DIN_PIN    = A3; // MAX7219 DIN
 const int CS_PIN     = A2; // MAX7219 CS
-const int CLK_PIN    = A3; // MAX7219 CLK
+const int CLK_PIN    = A1; // MAX7219 CLK
 
-const int MATRIX_TRANSFORM_MODE = 2; // Mode 2 (180° Rotation Locked)
+const int MATRIX_TRANSFORM_MODE = 0; // Mode 0 (0° Rotation - OttoBlockly Native)
 
 Servo servoYL, servoYR, servoRL, servoRR;
 int posYL = 90, posYR = 90, posRL = 90, posRR = 90;
@@ -108,7 +108,7 @@ void drawPattern(const byte raw[8]) {
     for (int c = 0; c < 8; c++) {
       bool bitVal = (raw[r] >> (7 - c)) & 0x01;
       if (bitVal) {
-        int newR = 7 - r, newC = 7 - c; // Mode 2 (180° Locked)
+        int newR = r, newC = c; // Mode 0 (0° OttoBlockly)
         output[newR] |= (1 << (7 - newC));
       }
     }

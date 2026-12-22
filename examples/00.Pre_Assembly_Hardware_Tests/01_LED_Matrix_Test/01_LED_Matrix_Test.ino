@@ -13,9 +13,9 @@
   --------------------------------------------------
   VCC                    5V
   GND                    GND
-  DIN (Data In)          A1
+  DIN (Data In)          A3
   CS  (Chip Select/Load) A2
-  CLK (Clock)            A3
+  CLK (Clock)            A1
   --------------------------------------------------
   
   Test Routine:
@@ -28,9 +28,9 @@
   ================================================================================
 */
 
-const int DIN_PIN = A1;
-const int CS_PIN  = 12;
-const int CLK_PIN = A3;
+const int DIN_PIN = A3;
+const int CS_PIN  = A2;
+const int CLK_PIN = A1;
 
 // MAX7219 Register Addresses
 const byte REG_NOOP        = 0x00;
@@ -98,9 +98,9 @@ void setup() {
   Serial.println(F("  INXH BOB PRE-ASSEMBLY TEST 01: LED MATRIX 8x8"));
   Serial.println(F("================================================="));
   Serial.println(F("  Pin Connections:"));
-  Serial.println(F("    DIN  -> Pin A1"));
+  Serial.println(F("    DIN  -> Pin A3"));
   Serial.println(F("    CS   -> Pin A2"));
-  Serial.println(F("    CLK  -> Pin A3"));
+  Serial.println(F("    CLK  -> Pin A1"));
   Serial.println(F("    VCC  -> 5V"));
   Serial.println(F("    GND  -> GND"));
   Serial.println(F("================================================="));

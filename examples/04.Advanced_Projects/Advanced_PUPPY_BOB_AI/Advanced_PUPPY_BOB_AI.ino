@@ -26,9 +26,9 @@ const int TOUCH_PIN  = A0;
 const int TILT_PIN   = 10;
 const int ECHO_PIN   = 9;
 const int TRIG_PIN   = 8;
-const int DIN_PIN    = A1;
+const int DIN_PIN    = A3;
 const int CS_PIN     = A2;
-const int CLK_PIN    = A3;
+const int CLK_PIN    = A1;
 
 Servo servoYL, servoYR, servoRL, servoRR;
 int posYL = 90, posYR = 90, posRL = 90, posRR = 90;
@@ -137,7 +137,7 @@ void drawPattern(const byte raw[8]) {
   for (int r = 0; r < 8; r++) {
     for (int c = 0; c < 8; c++) {
       if ((raw[r] >> (7 - c)) & 0x01) {
-        output[7 - r] |= (1 << (7 - (7 - c))); // Mode 2 (180°)
+        output[r] |= (1 << (7 - c)); // Mode 0 (0° OttoBlockly)
       }
     }
   }

@@ -62,9 +62,9 @@ Run **`Launch_INXH_Blockly.bat`** or launch `inxh_blockly_app` to open the dedic
 | **HC-SR04 Ultrasonic**| Echo | **D9** | High-speed non-blocking `pulseIn()` timing |
 | **SW-520D Tilt Sensor**| Signal | **D10** | Digital Input with `INPUT_PULLUP` fall detection |
 | **TTP223 Touch Switch**| I/O Signal | **A0** | Digital Pin 14 (`D14`) capacitive touch input |
-| **MAX7219 LED Matrix** | DIN (Data In) | **A1** | Soft-SPI Data (isolated from bootloader) |
+| **MAX7219 LED Matrix** | CLK (Clock) | **A1** | Soft-SPI Clock (OttoBlockly default) |
 | **MAX7219 LED Matrix** | CS (Load) | **A2** | Soft-SPI Chip Select Latch |
-| **MAX7219 LED Matrix** | CLK (Clock) | **A3** | Soft-SPI Clock |
+| **MAX7219 LED Matrix** | DIN (Data In) | **A3** | Soft-SPI Data (isolated from bootloader) |
 
 ### 🌟 Expansion Pins Left Free for Upgrades:
 - **A4 (SDA) & A5 (SCL)**: 100% Free for I2C devices (MPU6050 Gyro/Accelerometer, SSD1306 OLED, Color Sensor, RTC)!

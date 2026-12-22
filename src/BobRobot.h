@@ -52,9 +52,11 @@ class BobRobot {
     void init(int pinYL = 2, int pinYR = 3, int pinRL = 4, int pinRR = 5,
               int pinBuzzer = 13, int pinTouch = A0, int pinTilt = 10,
               int pinEcho = 9, int pinTrig = 8,
-              int pinDin = A1, int pinCs = A2, int pinClk = A3);
+              int pinDin = A3, int pinCs = A2, int pinClk = A1);
 
-    // Servo Trims & Safe Positions
+    // Servo Trims, Power Control & Safe Positions
+    void attachServos();
+    void detachServos();
     void setTrims(int trimYL, int trimYR, int trimRL, int trimRR);
     void home();
     void setLegPositions(int yl, int yr, int rl, int rr, int durationMs = 200);
@@ -78,7 +80,7 @@ class BobRobot {
     // MAX7219 LED Matrix Routines
     void initMatrix();
     void clearMatrix();
-    void setMatrixRotation(int rotationMode); // 0 to 7 (Default: 2)
+    void setMatrixRotation(int rotationMode); // 0 to 7 (Default: 0)
     void showExpression(BobExpression exp);
     void drawBitmap(const byte bitmap[8]);
     void setPixel(int x, int y, bool state);
