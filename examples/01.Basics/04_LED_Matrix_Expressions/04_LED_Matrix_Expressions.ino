@@ -5,7 +5,7 @@
   Educational Focus:
   - The MAX7219 controls an 8x8 grid of 64 red LEDs via serial SPI data.
   - LOW POWER INTENSITY (0x0A = 0x01) reduces power draw by 85%, eliminating USB resets!
-  - MODE 0 (0° ROTATION) is set so facial expressions match OttoBlockly orientation.
+  - MODE 1 is set so facial expressions render upright & un-mirrored with DIN/CS/CLK pins at the TOP.
   - Demonstrates: Neutral, Happy, Wink, Surprise, Heart, Sad, Angry, and Sleep expressions.
   ================================================================================
 */

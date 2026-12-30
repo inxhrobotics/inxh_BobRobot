@@ -68,8 +68,17 @@ void setIntensity(byte level) {
 }
 
 void drawPattern(const byte pattern[8]) {
+  byte output[8] = {0};
+  for (int r = 0; r < 8; r++) {
+    for (int c = 0; c < 8; c++) {
+      if ((pattern[r] >> (7 - c)) & 0x01) {
+        int newR = c, newC = 7 - r; // Mode 1 (Upright, pins at TOP)
+        output[newR] |= (1 << (7 - newC));
+      }
+    }
+  }
   for (byte row = 1; row <= 8; row++) {
-    max7219Send(row, pattern[row - 1]);
+    max7219Send(row, output[row - 1]);
   }
 }
 

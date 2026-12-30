@@ -30,7 +30,7 @@ const int DIN_PIN    = A3; // MAX7219 DIN
 const int CS_PIN     = A2; // MAX7219 CS
 const int CLK_PIN    = A1; // MAX7219 CLK
 
-const int MATRIX_TRANSFORM_MODE = 0; // Mode 0 (0° Rotation - OttoBlockly Native)
+const int MATRIX_TRANSFORM_MODE = 1; // Mode 1 (Upright & un-mirrored with pins at TOP)
 
 Servo servoYL, servoYR, servoRL, servoRR;
 int posYL = 90, posYR = 90, posRL = 90, posRR = 90;
@@ -108,7 +108,7 @@ void drawPattern(const byte raw[8]) {
     for (int c = 0; c < 8; c++) {
       bool bitVal = (raw[r] >> (7 - c)) & 0x01;
       if (bitVal) {
-        int newR = r, newC = c; // Mode 0 (0° OttoBlockly)
+        int newR = c, newC = 7 - r; // Mode 1 (Upright, pins at TOP)
         output[newR] |= (1 << (7 - newC));
       }
     }

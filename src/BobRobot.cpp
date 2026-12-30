@@ -1,6 +1,6 @@
 /*
   BobRobot.cpp - Custom Educational Library Implementation for INXH Robotics Otto/Bob Biped Robot
-  Mode 0 (0° Rotation) is set as default matrix orientation for OttoBlockly compatibility.
+  Mode 1 is set as default matrix orientation (upright & un-mirrored with DIN/CS/CLK pins at TOP).
 */
 
 #include "BobRobot.h"
@@ -28,7 +28,7 @@ BobRobot::BobRobot() {
   _posYR = 90;
   _posRL = 90;
   _posRR = 90;
-  _matrixRotation = 0; // Default: Mode 0 (0° Rotation - OttoBlockly Native)
+  _matrixRotation = 1; // Default: Mode 1 (Upright & un-mirrored with pins at TOP)
 }
 
 void BobRobot::init(int pinYL, int pinYR, int pinRL, int pinRR,
@@ -337,8 +337,8 @@ void BobRobot::drawBitmap(const byte bitmap[8]) {
       if (bitVal) {
         int newR = r, newC = c;
         switch (_matrixRotation) {
-          case 0: newR = r; newC = c; break; // Mode 0 (Default 0° OttoBlockly)
-          case 1: newR = c; newC = 7 - r; break;
+          case 0: newR = r; newC = c; break;
+          case 1: newR = c; newC = 7 - r; break; // Mode 1 (Default: Upright, pins at TOP)
           case 2: newR = 7 - r; newC = 7 - c; break; // 180° Rotation
           case 3: newR = 7 - c; newC = r; break;
           case 4: newR = r; newC = 7 - c; break;

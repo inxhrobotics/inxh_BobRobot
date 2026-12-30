@@ -7,7 +7,7 @@
   - Robust Serial Buffer Watchdog for clean connect/disconnect handling.
   - Fast Non-blocking Sonar distance measurement (~200cm range).
   - Hardware Telemetry & Sensor query interface (Touch, Tilt, Ultrasonic).
-  - 0° Upright MAX7219 8x8 LED Matrix Digit Display (OttoBlockly Native).
+  - Mode 1 Upright MAX7219 8x8 LED Matrix Digit Display (Pins at TOP).
   ================================================================================
 */
 
@@ -60,7 +60,7 @@ void writeRegister(byte reg, byte data) {
   delayMicroseconds(5);
 }
 
-// 0° Digit Display (Mode 0 - OttoBlockly Native)
+// Mode 1 Digit Display (Upright & un-mirrored with pins at TOP)
 void drawDigitUpright(int digit) {
   digit = constrain(digit, 0, 9);
   const byte* raw = DIGIT_PATTERNS[digit];
@@ -70,7 +70,7 @@ void drawDigitUpright(int digit) {
     for (int c = 0; c < 8; c++) {
       bool bitVal = (raw[r] >> (7 - c)) & 0x01;
       if (bitVal) {
-        int newR = r, newC = c; // Mode 0 (0° Upright)
+        int newR = c, newC = 7 - r; // Mode 1 (Upright, pins at TOP)
         output[newR] |= (1 << (7 - newC));
       }
     }

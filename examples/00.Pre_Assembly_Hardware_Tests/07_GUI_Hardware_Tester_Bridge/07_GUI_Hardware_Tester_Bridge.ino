@@ -69,8 +69,17 @@ void initMatrix() {
 }
 
 void drawMatrix(const byte pat[8]) {
+  byte output[8] = {0};
+  for (int r = 0; r < 8; r++) {
+    for (int c = 0; c < 8; c++) {
+      if ((pat[r] >> (7 - c)) & 0x01) {
+        int newR = c, newC = 7 - r; // Mode 1 (Upright, pins at TOP)
+        output[newR] |= (1 << (7 - newC));
+      }
+    }
+  }
   for (byte r = 1; r <= 8; r++) {
-    max7219Send(r, pat[r - 1]);
+    max7219Send(r, output[r - 1]);
   }
 }
 

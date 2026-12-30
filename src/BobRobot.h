@@ -80,7 +80,7 @@ class BobRobot {
     // MAX7219 LED Matrix Routines
     void initMatrix();
     void clearMatrix();
-    void setMatrixRotation(int rotationMode); // 0 to 7 (Default: 0)
+    void setMatrixRotation(int rotationMode); // 0 to 7 (Default: 1)
     void showExpression(BobExpression exp);
     void drawBitmap(const byte bitmap[8]);
     void setPixel(int x, int y, bool state);

@@ -137,7 +137,8 @@ void drawPattern(const byte raw[8]) {
   for (int r = 0; r < 8; r++) {
     for (int c = 0; c < 8; c++) {
       if ((raw[r] >> (7 - c)) & 0x01) {
-        output[r] |= (1 << (7 - c)); // Mode 0 (0° OttoBlockly)
+        int newR = c, newC = 7 - r; // Mode 1 (Upright, pins at TOP)
+        output[newR] |= (1 << (7 - newC));
       }
     }
   }
